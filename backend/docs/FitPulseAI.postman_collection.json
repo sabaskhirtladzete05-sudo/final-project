@@ -1,0 +1,287 @@
+{
+  "info": {
+    "name": "FitPulse AI Backend API",
+    "description": "Postman/Thunder Client collection for FitPulse AI REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" },
+    { "key": "planId", "value": "" },
+    { "key": "sessionId", "value": "" },
+    { "key": "logId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Saba Test\",\n  \"email\": \"saba@fitpulse.test\",\n  \"password\": \"StrongPass123!\",\n  \"profile\": {\n    \"goal\": \"strength\",\n    \"experienceLevel\": \"intermediate\",\n    \"environment\": \"home\",\n    \"equipment\": [\"dumbbells\", \"resistance_bands\"],\n    \"availableDays\": [\"mon\", \"wed\", \"fri\"],\n    \"sessionDurationMin\": 35,\n    \"baselineRecovery\": 7,\n    \"language\": \"ka\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"saba@fitpulse.test\",\n  \"password\": \"StrongPass123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/v1/profile"
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionDurationMin\": 40,\n  \"environment\": \"hybrid\",\n  \"equipment\": [\"dumbbells\", \"pull_up_bar\"],\n  \"mobilityFocus\": [\"shoulders\", \"hips\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workout Plans (CRUD)",
+      "item": [
+        {
+          "name": "List Plans",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/v1/plans"
+          }
+        },
+        {
+          "name": "Get Active Plan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/v1/plans/active"
+          }
+        },
+        {
+          "name": "Create Manual Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Week 1 Foundation\",\n  \"summary\": \"Balanced 3-day split for busy week\",\n  \"loadCeiling\": \"Keep RPE <= 8\",\n  \"sessions\": [\n    {\n      \"day\": \"mon\",\n      \"title\": \"Full Body A\",\n      \"focus\": \"Legs, Push, Core\",\n      \"estimatedMinutes\": 35,\n      \"intensity\": \"moderate\",\n      \"rpeCeiling\": 7.5,\n      \"exercises\": [\n        { \"name\": \"Goblet Squat\", \"sets\": 3, \"reps\": \"10\", \"restSeconds\": 75, \"targetRpe\": 7, \"equipment\": \"dumbbells\" },\n        { \"name\": \"Push-ups\", \"sets\": 3, \"reps\": \"8-12\", \"restSeconds\": 60, \"targetRpe\": 8, \"equipment\": \"bodyweight\" }\n      ]\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/plans"
+          }
+        },
+        {
+          "name": "Get Plan By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/v1/plans/{{planId}}"
+          }
+        },
+        {
+          "name": "Update Plan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Week 1 Foundation (Updated)\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/plans/{{planId}}"
+          }
+        },
+        {
+          "name": "Update Single Session",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/plans/{{planId}}/sessions/{{sessionId}}"
+          }
+        },
+        {
+          "name": "Delete Plan",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/v1/plans/{{planId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workout Logs",
+      "item": [
+        {
+          "name": "Quick Log Workout (<30s)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"{{planId}}\",\n  \"sessionId\": \"{{sessionId}}\",\n  \"completionStatus\": \"completed\",\n  \"perceivedEffort\": 7,\n  \"energyLevel\": 8,\n  \"sleepScore\": 7,\n  \"notes\": \"Felt strong and consistent\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/logs"
+          }
+        },
+        {
+          "name": "List Logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/v1/logs"
+          }
+        },
+        {
+          "name": "Get Log Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/v1/logs/stats?days=30"
+          }
+        },
+        {
+          "name": "Delete Log",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/v1/logs/{{logId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Adaptive Coach (Gemini)",
+      "item": [
+        {
+          "name": "Generate Weekly Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"University exams this week, keep workouts tight and energizing.\",\n  \"language\": \"ka\",\n  \"save\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/ai/generate-plan"
+          }
+        },
+        {
+          "name": "Recalculate Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"triggerType\": \"low_sleep\",\n  \"reason\": \"Slept 4.5 hours and missed yesterday's session due to deadline\",\n  \"sleepScore\": 3,\n  \"energyLevel\": 4,\n  \"language\": \"ka\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/ai/recalculate-plan"
+          }
+        },
+        {
+          "name": "Generate Smart Next Week",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Feeling better recovered now, ready for slight progression.\",\n  \"language\": \"ka\",\n  \"save\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/ai/next-week"
+          }
+        },
+        {
+          "name": "Generate Progress Insights",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"periodDays\": 14,\n  \"language\": \"ka\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/ai/insights"
+          }
+        },
+        {
+          "name": "List Insights",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/v1/ai/insights"
+          }
+        }
+      ]
+    }
+  ]
+}
